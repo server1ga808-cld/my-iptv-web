@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise OTT Streaming Portal</title>
+    <title>Stremio Premium OTT Web Player</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Video.js 8 CSS -->
@@ -14,10 +14,10 @@
         ::-webkit-scrollbar-track { background: #070b13; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
         
-        /* গ্লাস মরফিজম ও নিয়ন রেড অ্যাক্টিভ ট্যাব */
+        /* Premium Glassmorphic Panels */
         .glass-panel {
             background: rgba(10, 15, 26, 0.6);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.03);
         }
         .active-cat {
@@ -25,19 +25,19 @@
             color: #ffffff !important;
             box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
             border-color: #ef4444 !important;
-            font-weight: bold;
+            font-weight: 800;
         }
 
-        /* ১৬:৯ অনুপাতের কঠোর কন্ট্রোল বক্স */
+        /* Strict 16:9 Aspect Video Box */
         .responsive-video-box {
             position: relative;
             width: 100%;
-            padding-top: 56.25%; /* Strict 16:9 Ratio */
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
             overflow: hidden;
-            border-radius: 16px;
+            border-radius: 20px;
             background-color: #000000;
             border: 1px solid rgba(255, 255, 255, 0.05);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
         }
         .responsive-video-box .video-js-wrapper {
             position: absolute;
@@ -48,7 +48,7 @@
         }
         .video-js { width: 100% !important; height: 100% !important; }
 
-        /* নেটফ্লিক্স স্টাইল কন্ট্রোল ওভারলে */
+        /* Netflix-style Overlay (Touch friendly) */
         .netflix-overlay {
             position: absolute;
             top: 0;
@@ -64,39 +64,47 @@
         .responsive-video-box:focus-within .netflix-overlay {
             opacity: 1;
         }
+        
+        /* Mobile Specific Touch Target Optimization */
+        @media (max-width: 768px) {
+            .touch-btn {
+                min-width: 44px;
+                min-height: 44px;
+                padding: 10px;
+            }
+        }
     </style>
 </head>
 <body class="font-sans antialiased text-gray-200 min-h-screen flex flex-col justify-between">
 
-    <!-- হেডার -->
-    <header class="bg-gray-950/90 backdrop-blur-md border-b border-gray-900 px-4 py-3 sticky top-0 z-50 shadow-lg">
+    <!-- Header (Sleek Glassmorphic) -->
+    <header class="bg-gray-950/95 backdrop-blur-md border-b border-gray-900 px-4 py-3 sticky top-0 z-50 shadow-lg">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-                <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse shadow-[0_0_10px_#dc2626]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_10px_#dc2626]"></span>
                 <div>
-                    <h1 class="text-base font-black text-white tracking-widest leading-none">STREMIO PRO OTT</h1>
-                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Symmetric Layout & Swipeable Mobile UX</p>
+                    <h1 class="text-base font-black text-white tracking-widest leading-none">STREMIO PRO</h1>
+                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Symmetric Layout & Premium Mobile UX</p>
                 </div>
             </div>
             
-            <!-- ইনস্ট্যান্ট সার্চ বার -->
+            <!-- Global Search -->
             <div class="w-full md:w-auto">
-                <input type="text" id="searchBar" oninput="filterChannels()" placeholder="চ্যানেলের নাম লিখুন (Instant Search)..." class="bg-gray-900/90 text-white placeholder-gray-500 px-4 py-2.5 rounded-xl border border-gray-800 w-full md:w-80 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 text-xs transition duration-200 shadow-inner" />
+                <input type="text" id="searchBar" oninput="filterChannels()" placeholder="Search channels (Instant)..." class="bg-gray-900/90 text-white placeholder-gray-600 px-4 py-2.5 rounded-xl border border-gray-800 w-full md:w-80 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 text-xs shadow-inner" />
             </div>
         </div>
     </header>
 
-    <!-- মেইন কন্টেন্ট এরিয়া (মোবাইলে স্ক্রোলযোগ্য, ডেস্কটপে হাইট ফিক্সড ও সিমেট্রিক) -->
+    <!-- Main Layout Grid -->
     <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 w-full lg:h-[calc(100vh-80px)] lg:overflow-hidden">
         
-        <!-- ১. ক্যাটাগরি মেনু (মোবাইলে হরিজন্টাল সোয়াইপ এবং ডেস্কটপে ভার্টিকাল সাইডবার) -->
+        <!-- 1. Category Sidebar (Swipeable on mobile, Vertical on Desktop) -->
         <div class="lg:col-span-3 bg-gray-950/40 border border-gray-900/60 p-3 rounded-2xl flex flex-row lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto lg:h-full shadow-2xl shrink-0 whitespace-nowrap lg:whitespace-normal">
             <h3 class="hidden lg:flex text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-900 pb-1.5 items-center justify-between w-full">
-                <span>📂 প্লেলিস্ট ক্যাটাগরি</span>
-                <span class="text-[8px] bg-red-950/80 text-red-500 px-2 py-0.5 rounded border border-red-900/30">14 GENRES</span>
+                <span>📂 GENRES</span>
+                <span class="text-[8px] bg-red-950/80 text-red-500 px-2 py-0.5 rounded border border-red-900/30">7 CATEGORIES</span>
             </h3>
             
-            <!-- বাটনগুলো এখন মোবাইলে পাশাপাশি সোয়াইপ করা যাবে -->
             <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/in.m3u', this)" class="cat-btn active-cat px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
                 🇮🇳 India TV & News
             </button>
@@ -112,68 +120,54 @@
             <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/music.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
                 🎵 Music 24/7
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/kids.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900 inline-block lg:block">
-                🐼 Kids & Animation
-            </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/documentary.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900 inline-block lg:block">
-                📚 Documentary
-            </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/entertainment.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900 inline-block lg:block">
-                🎭 Entertainment
-            </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/comedy.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900 inline-block lg:block">
-                😂 Comedy & Fun
-            </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/lifestyle.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900 inline-block lg:block">
-                🌿 Lifestyle
-            </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/religious.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900 inline-block lg:block">
-                🕌 Religious & Devotional
-            </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/us.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 border-t border-gray-900 pt-2 inline-block lg:block">
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/us.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block border-t border-gray-900 pt-2">
                 🇺🇸 USA Free Streams
             </button>
             <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/uk.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
                 🇬🇧 UK Freeview
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/index.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
-                🌎 Global Index (2,000 Limit)
-            </button>
         </div>
 
-        <!-- ২. ভিডিও প্লেয়ার এবং তথ্য এরিয়া -->
+        <!-- 2. Player Section (Symmetric) -->
         <div class="lg:col-span-6 flex flex-col gap-4 h-auto lg:h-full justify-between">
-            <div class="bg-gray-950/40 border border-gray-900/60 p-4 rounded-2xl shadow-2xl flex-1 flex flex-col justify-between">
-                <!-- ১৬:৯ ভিডিও বক্স -->
+            <div class="bg-gray-950/40 border border-gray-900/60 p-4 rounded-2xl shadow-2xl flex-1 flex flex-col justify-between relative">
+                <!-- Video Box -->
                 <div class="responsive-video-box">
                     <div class="video-js-wrapper" id="playerWrapper">
                         <video id="my-player" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto"></video>
                     </div>
 
-                    <!-- কন্ট্রোল ওভারলে -->
+                    <!-- Netflix-style Controls Overlay (SVG based, Touch target optimized) -->
                     <div class="netflix-overlay absolute inset-0 flex flex-col justify-between p-4 pointer-events-none">
+                        <!-- Top Settings -->
                         <div class="flex justify-between items-center w-full pointer-events-auto">
                             <span id="overlayCategory" class="text-[9px] font-bold text-red-500 uppercase tracking-widest bg-black/50 px-2.5 py-1 rounded">LIVE TV</span>
-                            <button onclick="toggleSettingsMenu()" class="p-2 bg-black/60 hover:bg-red-600 text-white rounded-full transition border border-gray-800 shadow-md text-xs font-bold flex items-center gap-1">
-                                ⚙️ <span class="text-[9px] font-bold">Settings</span>
+                            <button onclick="toggleSettingsMenu()" class="touch-btn p-2 bg-black/60 hover:bg-red-600 text-white rounded-full transition border border-gray-800 shadow-md text-xs font-bold flex items-center gap-1.5">
+                                <!-- Gear SVG -->
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                <span>Settings</span>
                             </button>
                         </div>
 
+                        <!-- Center Skip Buttons -->
                         <div class="flex justify-center items-center gap-8 w-full pointer-events-auto">
-                            <button onclick="skipTime(-10)" class="w-10 h-10 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg text-xs font-bold">
-                                ⏪ 10s
+                            <button onclick="skipTime(-10)" class="touch-btn w-12 h-12 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg">
+                                <!-- Skip Back SVG -->
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"></path></svg>
                             </button>
-                            <button onclick="togglePlayPause()" class="w-12 h-12 flex items-center justify-center bg-red-600 hover:bg-red-700 hover:scale-110 text-white rounded-full transition shadow-lg text-sm">
-                                ⏯️
+                            <button onclick="togglePlayPause()" class="touch-btn w-14 h-14 flex items-center justify-center bg-red-600 hover:bg-red-700 hover:scale-110 text-white rounded-full transition shadow-lg">
+                                <!-- Play/Pause SVG -->
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
                             </button>
-                            <button onclick="skipTime(10)" class="w-10 h-10 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg text-xs font-bold">
-                                10s ⏩
+                            <button onclick="skipTime(10)" class="touch-btn w-12 h-12 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg">
+                                <!-- Skip Forward SVG -->
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z"></path></svg>
                             </button>
                         </div>
                         <div class="h-4"></div>
                     </div>
 
-                    <!-- সেটিংস ড্রপডাউন -->
+                    <!-- Settings Dropdown -->
                     <div id="settingsMenu" class="hidden absolute top-14 right-4 bg-black/95 backdrop-blur-md p-4 rounded-xl border border-gray-850 w-52 z-30 shadow-2xl text-xs space-y-3 pointer-events-auto">
                         <div>
                             <span class="block text-[9px] text-gray-500 font-bold uppercase mb-1">🎬 Video Quality</span>
@@ -188,36 +182,42 @@
                             </select>
                         </div>
                     </div>
+                    
+                    <!-- Manual Proxy Activator (Lag/Hang Prevention) -->
+                    <div id="proxyRescueOverlay" class="hidden absolute inset-0 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20 gap-3">
+                        <span class="text-sm text-yellow-500 font-bold">⚠️ Connection Issue Detected</span>
+                        <p class="text-[10px] text-gray-400 max-w-xs">This channel might be geo-restricted or blocked by your ISP.</p>
+                        <button onclick="retryUsingProxy()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-black transition shadow-lg">
+                            🚀 Load via Worker Proxy
+                        </button>
+                    </div>
                 </div>
 
                 <div class="mt-4">
-                    <h2 id="playingTitle" class="text-sm font-bold text-white">কোনো চ্যানেল সিলেক্ট করা নেই</h2>
-                    <p id="playingDesc" class="text-[10px] text-gray-400 mt-0.5">চ্যানেল প্লে করতে ডানদিকের তালিকা থেকে যেকোনো চ্যানেল সিলেক্ট করুন।</p>
-                </div>
-                
-                <div id="proxyIndicator" class="hidden mt-3 p-2 bg-red-950/40 border border-red-900/40 rounded-lg text-[10px] text-red-400 font-mono">
-                    🚨 Connection failed. Activating Proxy...
+                    <h2 id="playingTitle" class="text-sm font-bold text-white">No Channel Selected</h2>
+                    <p id="playingDesc" class="text-[10px] text-gray-400 mt-0.5">Please select a channel from the list to start streaming.</p>
                 </div>
             </div>
             
+            <!-- Proxy Notice -->
             <div class="p-3 bg-green-950/20 border border-green-900/40 rounded-xl text-[10px] text-green-400 flex items-start gap-2 shadow-lg h-14 shrink-0">
                 <span>🛡️</span>
                 <div>
-                    <strong>ব্যক্তিগত প্রক্সি সক্রিয়:</strong> আপনার নিজস্ব ক্লাউডফ্লেয়ার এজ প্রক্সি ডোমেন `proxy1.server1ga808.workers.dev` ব্যবহার করে আইপিটিভি  ব্লক বাইপাস করবে।
+                    <strong>Cloudflare Edge Proxy Active:</strong> Bypassing ISP DNS poison blocks using your personal proxy endpoint `proxy1.server1ga808.workers.dev`.
                 </div>
             </div>
         </div>
 
-        <!-- ডান পাশে: চ্যানেল তালিকা ও পেজিনেশন (Symmetric desktop, Auto-height mobile) -->
+        <!-- 3. Channel Grid (Symmetric Desktop, Scrollable Mobile) -->
         <div class="lg:col-span-3 flex flex-col h-[50vh] lg:h-full bg-gray-950/40 border border-gray-900/60 p-3 rounded-2xl shadow-2xl overflow-hidden shrink-0">
             <div class="flex justify-between items-center mb-2 pb-1.5 border-b border-gray-900">
-                <h3 class="text-xs font-bold text-red-500 uppercase tracking-wider">📺 চ্যানেল তালিকা</h3>
+                <h3 class="text-xs font-bold text-red-500 uppercase tracking-wider">📺 CHANNELS LIST</h3>
                 <span class="text-[9px] bg-red-950 text-red-400 px-2.5 py-1 rounded font-extrabold border border-red-900/30" id="channelCount">0 Loaded</span>
             </div>
             
-            <!-- ২-কলামের স্ট্রিমিও গ্রিড স্ক্রোলার (Zero empty space, Auto grid on mobile) -->
+            <!-- Channels 2-column Grid -->
             <div id="channelList" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-1 content-start">
-                <div class="col-span-2 text-center text-gray-500 py-10 text-xs">চ্যানেল লোড হচ্ছে...</div>
+                <div class="col-span-2 text-center text-gray-500 py-10 text-xs">Loading channels...</div>
             </div>
             
             <button id="loadMoreBtn" onclick="loadMoreChannels()" class="mt-3 w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-red-900/20 shrink-0">
@@ -229,11 +229,11 @@
 
     <!-- Video.js 8 JS Library -->
     <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
-    <!-- DASH DRM কোড হ্যান্ডলিং-এর জন্য Dash.js লাইব্রেরি -->
+    <!-- DASH DRM -->
     <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
-    <!-- Video.js EME DRM প্লাগইন -->
+    <!-- Video.js EME DRM -->
     <script src="https://cdn.jsdelivr.net/npm/videojs-contrib-eme@5.0.1/dist/videojs-contrib-eme.min.js"></script>
-    <!-- MD5 জেনারেটর CDN -->
+    <!-- MD5 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-md5/2.19.0/js/md5.min.js"></script>
 
     <script>
@@ -245,28 +245,9 @@
         let playerInstance = null; 
 
         let currentOriginalUrl = "";
-        let currentProxyIndex = 0;
-        let currentDRMKey = null; 
+        let hasTriedProxy = false;
 
-        // ১. সুরক্ষিত ডিসকভারি চ্যানেল ডিক্রিপশন চাবি ডাটাবেজ
-        const DRM_KEY_MAP = {
-            "discovery channel (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
-            "discovery channel (india) hd": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
-            "discovery kids": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
-            "discovery science (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
-            "discovery turbo (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
-            "investigation discovery (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
-            "investigation discovery (india) hd": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0"
-        };
-        
-        // আপনার নিজস্ব ক্লাউডফ্লেয়ার প্রক্সি লিংক
-        const proxyPipeline = [
-            { name: "Direct HTTPS Stream", getUrl: (url) => url },
-            { name: "My Personal Worker Proxy (Stage 1)", getUrl: (url) => `https://proxy1.server1ga808.workers.dev/?url=${encodeURIComponent(url)}` },
-            { name: "High-Speed CORSProxy (Stage 2)", getUrl: (url) => `https://corsproxy.io/?url=${encodeURIComponent(url)}` }
-        ];
-
-        // ২. প্লেয়ার স্টার্টিং
+        // ১. প্লেয়ার স্টার্টিং
         function initPlayer() {
             playerInstance = videojs('my-player', {
                 fluid: false, 
@@ -287,7 +268,7 @@
             playerInstance.on('loadedmetadata', updateMultiAudioAndQualityTracks);
         }
 
-        // ৩. আল্ট্রা-ফাস্ট সোর্স লোডার
+        // ২. আল্ট্রা-ফাস্ট জিরো হ্যাং সোর্স লোডার (কোনো ভারী .reset() নেই)
         function loadVideoSourceDirectly(url) {
             if (!playerInstance) {
                 initPlayer();
@@ -301,46 +282,13 @@
                 type = "video/mp4";
             }
 
-            let keySystems = {};
-            if (currentDRMKey && type === "application/dash+xml") {
-                if (currentDRMKey.startsWith('http://') || currentDRMKey.startsWith('https://')) {
-                    const proxiedLicenseUrl = `https://proxy1.server1ga808.workers.dev/?url=${encodeURIComponent(currentDRMKey)}`;
-                    keySystems['com.widevine.alpha'] = {
-                        url: proxiedLicenseUrl
-                    };
-                } 
-                else {
-                    const parts = currentDRMKey.split(':');
-                    if (parts.length === 2) {
-                        const keyIdB64 = hexToBase64Url(parts[0].trim());
-                        const keyValueB64 = hexToBase64Url(parts[1].trim());
-
-                        keySystems['org.w3.clearkey'] = {
-                            clearkeys: {}
-                        };
-                        keySystems['org.w3.clearkey'].clearkeys[keyIdB64] = keyValueB64;
-                    }
-                }
-            }
-
             playerInstance.pause();
             playerInstance.src({
                 src: url,
-                type: type,
-                keySystems: keySystems
+                type: type
             });
-            playerInstance.load(); 
+            playerInstance.load();
             playerInstance.play().catch(e => console.log("Playback start error:", e));
-        }
-
-        function hexToBase64Url(hexString) {
-            const bytes = new Uint8Array(hexString.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
-            let binary = '';
-            for (let i = 0; i < bytes.byteLength; i++) {
-                binary += String.fromCharCode(bytes[i]);
-            }
-            const base64 = btoa(binary);
-            return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         }
 
         function toggleSettingsMenu() {
@@ -427,32 +375,28 @@
             }
         }
 
+        // ৩. লো-এন্ড মোবাইলের জন্য অপ্টিমাইজড ম্যানুয়াল প্রক্সি অ্যাক্টিভেশন
         function handlePlaybackError() {
             if (!playerInstance) return;
-            const error = playerInstance.error();
-            console.warn(`Playback failed at Stage Index ${currentProxyIndex}`);
-
-            const indicator = document.getElementById('proxyIndicator');
-
-            if (currentProxyIndex < proxyPipeline.length - 1) {
-                currentProxyIndex++;
-                const nextProxy = proxyPipeline[currentProxyIndex];
-                
-                indicator.classList.remove('hidden');
-                indicator.innerHTML = `🚨 Connection failed. Retrying with ${nextProxy.name}...`;
-                document.getElementById('playingTitle').innerText = `${nextProxy.name} সক্রিয় হচ্ছে...`;
-
-                setTimeout(() => {
-                    const proxiedUrl = nextProxy.getUrl(currentOriginalUrl);
-                    playerInstance.src({ src: proxiedUrl, type: "application/x-mpegURL" });
-                    playerInstance.load();
-                    playerInstance.play().catch(e => console.log(e));
-                }, 500);
+            
+            // অটোমেটিক লুপ বন্ধ করে সরাসরি চমৎকার রিকভারি ওভারলে প্রদর্শন
+            if (!hasTriedProxy) {
+                document.getElementById('proxyRescueOverlay').classList.remove('hidden');
             } else {
-                indicator.classList.add('hidden');
-                document.getElementById('playingTitle').innerText = "চ্যানেলটি সাময়িকভাবে অফলাইন!";
-                document.getElementById('playingDesc').innerText = "চ্যানেলটি বর্তমানে বন্ধ আছে অথবা এর লাইসেন্স চাবিটি পরিবর্তন হয়েছে।";
+                document.getElementById('proxyRescueOverlay').classList.add('hidden');
+                document.getElementById('playingTitle').innerText = "Channel is Offline";
+                document.getElementById('playingDesc').innerText = "This stream is currently offline from the main broadcaster source.";
             }
+        }
+
+        // ইউজার ক্লিক করলেই কেবল প্রক্সি লোড হবে (Time limit & CPU hang ফিক্সড)
+        function retryUsingProxy() {
+            document.getElementById('proxyRescueOverlay').classList.add('hidden');
+            hasTriedProxy = true;
+            
+            document.getElementById('playingTitle').innerText = "Loading via Proxy...";
+            const proxiedUrl = `https://proxy1.server1ga808.workers.dev/?url=${encodeURIComponent(currentOriginalUrl)}`;
+            loadVideoSourceDirectly(proxiedUrl);
         }
 
         async function loadM3UPlaylist(m3uUrl, btnElement) {
@@ -461,8 +405,8 @@
             
             listDiv.innerHTML = `
                 <div class="col-span-2 flex flex-col items-center justify-center py-20 gap-3">
-                    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-red-600"></div>
-                    <span class="text-xs text-gray-500">প্লেলিস্ট ডাউনলোড হচ্ছে...</span>
+                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600"></div>
+                    <span class="text-xs text-gray-500">Syncing playlist...</span>
                 </div>`;
             loadBtn.classList.add('hidden');
 
@@ -484,11 +428,10 @@
                 renderNextBatch();
             } catch (error) {
                 console.error("M3U Load Error:", error);
-                listDiv.innerHTML = `<div class="col-span-2 text-red-500 text-center py-10 text-xs">প্লেলিস্ট লোড ব্যর্থ! পৃষ্ঠা রিফ্রেশ করুন।</div>`;
+                listDiv.innerHTML = `<div class="col-span-2 text-red-500 text-center py-10 text-xs">Playlist Sync Failed.</div>`;
             }
         }
 
-        // গ্লোবাল ইনডেক্স ক্র্যাশ ফিক্সড ২,০০০ চ্যানেল লিমিট
         function parseM3U(text) {
             const lines = text.split('\n');
             const channels = [];
@@ -520,9 +463,8 @@
                     channels.push(currentChannel);
                     currentChannel = null;
 
-                    // ২,০০০ চ্যানেল লিমিট (Memory Optimization)
+                    // ২,০০০ চ্যানেল লিমিট
                     if (channels.length >= 2000) {
-                        console.log("2000 Max channels parsed. Memory safeguard active.");
                         break;
                     }
                 }
@@ -530,7 +472,6 @@
             return channels;
         }
 
-        // ২-কলামের স্ট্রিমিও গ্রিড মেকার
         function renderNextBatch() {
             const listDiv = document.getElementById('channelList');
             const loadBtn = document.getElementById('loadMoreBtn');
@@ -547,12 +488,12 @@
                 displayedChannels.push(ch);
 
                 const item = document.createElement('div');
-                item.className = "flex flex-col items-center justify-center bg-gray-950/60 p-3 rounded-2xl cursor-pointer hover:bg-gray-800 transition border border-gray-900 hover:border-red-600 hover:shadow-[0_0_15px_rgba(220,38,38,0.25)] text-center group gap-2 h-28 overflow-hidden shadow-inner";
+                item.className = "flex flex-col items-center justify-center bg-gray-950/60 p-3 rounded-2xl cursor-pointer hover:bg-gray-850 transition border border-gray-900 hover:border-red-600 hover:shadow-[0_0_15px_rgba(220,38,38,0.2)] text-center group gap-2 h-24 overflow-hidden shadow-inner";
                 item.onclick = () => playStream(ch);
 
                 const img = document.createElement('img');
                 img.src = ch.logo || "https://chole-bhature-one.vercel.app/icon-512.png";
-                img.className = "w-11 h-11 object-contain rounded-lg bg-black/50 p-1 border border-gray-800 group-hover:border-red-600 transition duration-200";
+                img.className = "w-9 h-9 object-contain rounded-lg bg-black/50 p-1 border border-gray-800 group-hover:border-red-600 transition duration-200";
                 img.onerror = () => { img.src = "https://chole-bhature-one.vercel.app/icon-512.png"; };
 
                 const nameDiv = document.createElement('div');
@@ -577,7 +518,6 @@
             renderNextBatch();
         }
 
-        // ক্লায়েন্ট-সাইড সেফ ইনস্ট্যান্ট সার্চ ফিল্টার
         function filterChannels() {
             const query = document.getElementById('searchBar').value.toLowerCase().trim();
             if (query === "") {
@@ -599,18 +539,15 @@
         }
 
         async function playStream(ch) {
-            document.getElementById('playingTitle').innerText = "স্ট্রিম লিংক তৈরি করা হচ্ছে...";
+            document.getElementById('playingTitle').innerText = "Generating Stream Link...";
             document.getElementById('proxyIndicator').classList.add('hidden'); 
             document.getElementById('settingsMenu').classList.add('hidden'); 
+            document.getElementById('proxyRescueOverlay').classList.add('hidden');
             
             const choleBhatureId = generateCholeBhatureId(ch.tvgId, ch.name, ch.url);
             
             currentOriginalUrl = ch.url;
-            currentProxyIndex = 0; 
-
-            // ডাইনামিক লাইসেন্স কী (DRM Key) ইনজেকশন
-            const lowerName = ch.name.toLowerCase().trim();
-            currentDRMKey = ch.licenseKey || DRM_KEY_MAP[lowerName] || null;
+            hasTriedProxy = false; 
 
             try {
                 const response = await fetch(`${API_BASE}/stream/tv/${choleBhatureId}.json`);
@@ -621,27 +558,27 @@
                     currentOriginalUrl = streamUrl; 
                     
                     document.getElementById('playingTitle').innerText = ch.name;
-                    document.getElementById('playingDesc').innerText = ch.group || "লাইভ ব্রডকাস্টিং";
+                    document.getElementById('playingDesc').innerText = ch.group || "Live Broadcasting";
                     loadVideoSource(streamUrl);
                 } else {
                     playDirectStream(ch);
                 }
             } catch (error) {
-                console.warn("Chole Bhature Gateway Error. Bypassing directly.");
+                console.warn("Gateway Error. Bypassing directly.");
                 playDirectStream(ch);
             }
         }
 
         function playDirectStream(ch) {
-            document.getElementById('playingTitle').innerText = "ডিরেক্ট প্লে করা হচ্ছে...";
+            document.getElementById('playingTitle').innerText = "Connecting Stream...";
             loadVideoSource(ch.url);
         }
 
         function loadVideoSource(url) {
             if (url.startsWith('http://') && window.location.protocol === 'https:') {
-                console.log("HTTP to HTTPS conversion applied pre-emptively.");
-                currentProxyIndex = 1; 
-                url = proxyPipeline[1].getUrl(url);
+                console.log("Pre-emptive HTTPS Proxy applied.");
+                hasTriedProxy = true; 
+                url = `https://proxy1.server1ga808.workers.dev/?url=${encodeURIComponent(url)}`;
             }
 
             loadVideoSourceDirectly(url);
@@ -649,7 +586,6 @@
 
         window.onload = () => {
             initPlayer();
-            // প্রথমবার পেজ লোড হলেই স্বয়ংক্রিয়ভাবে 'India TV & News' ক্যাটাগরি লোড হবে
             loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/in.m3u', null);
         };
     </script>
