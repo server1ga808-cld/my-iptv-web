@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stremio Premium OTT Web Player</title>
+    <title>Enterprise OTT Streaming Portal</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Video.js 8 CSS -->
@@ -34,7 +34,7 @@
             width: 100%;
             padding-top: 56.25%; /* 16:9 Aspect Ratio */
             overflow: hidden;
-            border-radius: 20px;
+            border-radius: 16px;
             background-color: #000000;
             border: 1px solid rgba(255, 255, 255, 0.05);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
@@ -48,7 +48,7 @@
         }
         .video-js { width: 100% !important; height: 100% !important; }
 
-        /* Netflix-style Overlay (Touch friendly) */
+        /* Netflix-style Overlay */
         .netflix-overlay {
             position: absolute;
             top: 0;
@@ -77,14 +77,14 @@
 </head>
 <body class="font-sans antialiased text-gray-200 min-h-screen flex flex-col justify-between">
 
-    <!-- Header (Sleek Glassmorphic) -->
+    <!-- Header -->
     <header class="bg-gray-950/95 backdrop-blur-md border-b border-gray-900 px-4 py-3 sticky top-0 z-50 shadow-lg">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
                 <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_10px_#dc2626]"></span>
                 <div>
                     <h1 class="text-base font-black text-white tracking-widest leading-none">STREMIO PRO</h1>
-                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Symmetric Layout & Premium Mobile UX</p>
+                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Instant Playback Engine & Personal Cloudflare Proxy</p>
                 </div>
             </div>
             
@@ -98,7 +98,7 @@
     <!-- Main Layout Grid -->
     <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 w-full lg:h-[calc(100vh-80px)] lg:overflow-hidden">
         
-        <!-- 1. Category Sidebar (Swipeable on mobile, Vertical on Desktop) -->
+        <!-- 1. Category Sidebar -->
         <div class="lg:col-span-3 bg-gray-950/40 border border-gray-900/60 p-3 rounded-2xl flex flex-row lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto lg:h-full shadow-2xl shrink-0 whitespace-nowrap lg:whitespace-normal">
             <h3 class="hidden lg:flex text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-900 pb-1.5 items-center justify-between w-full">
                 <span>📂 GENRES</span>
@@ -128,7 +128,7 @@
             </button>
         </div>
 
-        <!-- 2. Player Section (Symmetric) -->
+        <!-- 2. Player Section -->
         <div class="lg:col-span-6 flex flex-col gap-4 h-auto lg:h-full justify-between">
             <div class="bg-gray-950/40 border border-gray-900/60 p-4 rounded-2xl shadow-2xl flex-1 flex flex-col justify-between relative">
                 <!-- Video Box -->
@@ -137,13 +137,12 @@
                         <video id="my-player" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto"></video>
                     </div>
 
-                    <!-- Netflix-style Controls Overlay (SVG based, Touch target optimized) -->
+                    <!-- Netflix-style Controls Overlay -->
                     <div class="netflix-overlay absolute inset-0 flex flex-col justify-between p-4 pointer-events-none">
                         <!-- Top Settings -->
                         <div class="flex justify-between items-center w-full pointer-events-auto">
                             <span id="overlayCategory" class="text-[9px] font-bold text-red-500 uppercase tracking-widest bg-black/50 px-2.5 py-1 rounded">LIVE TV</span>
                             <button onclick="toggleSettingsMenu()" class="touch-btn p-2 bg-black/60 hover:bg-red-600 text-white rounded-full transition border border-gray-800 shadow-md text-xs font-bold flex items-center gap-1.5">
-                                <!-- Gear SVG -->
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                 <span>Settings</span>
                             </button>
@@ -152,15 +151,12 @@
                         <!-- Center Skip Buttons -->
                         <div class="flex justify-center items-center gap-8 w-full pointer-events-auto">
                             <button onclick="skipTime(-10)" class="touch-btn w-12 h-12 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg">
-                                <!-- Skip Back SVG -->
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"></path></svg>
                             </button>
                             <button onclick="togglePlayPause()" class="touch-btn w-14 h-14 flex items-center justify-center bg-red-600 hover:bg-red-700 hover:scale-110 text-white rounded-full transition shadow-lg">
-                                <!-- Play/Pause SVG -->
                                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
                             </button>
                             <button onclick="skipTime(10)" class="touch-btn w-12 h-12 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg">
-                                <!-- Skip Forward SVG -->
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z"></path></svg>
                             </button>
                         </div>
@@ -208,7 +204,7 @@
             </div>
         </div>
 
-        <!-- 3. Channel Grid (Symmetric Desktop, Scrollable Mobile) -->
+        <!-- 3. Channel Grid -->
         <div class="lg:col-span-3 flex flex-col h-[50vh] lg:h-full bg-gray-950/40 border border-gray-900/60 p-3 rounded-2xl shadow-2xl overflow-hidden shrink-0">
             <div class="flex justify-between items-center mb-2 pb-1.5 border-b border-gray-900">
                 <h3 class="text-xs font-bold text-red-500 uppercase tracking-wider">📺 CHANNELS LIST</h3>
@@ -237,7 +233,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-md5/2.19.0/js/md5.min.js"></script>
 
     <script>
-        const API_BASE = "https://chole-bhature-one.vercel.app/c/dmlhtdt2";
         let parsedChannels = []; 
         let filteredChannels = []; 
         let displayedChannels = []; 
@@ -268,7 +263,7 @@
             playerInstance.on('loadedmetadata', updateMultiAudioAndQualityTracks);
         }
 
-        // ২. আল্ট্রা-ফাস্ট জিরো হ্যাং সোর্স লোডার (কোনো ভারী .reset() নেই)
+        // ২. আল্ট্রা-ফাস্ট জিরো হ্যাং সোর্স লোডার
         function loadVideoSourceDirectly(url) {
             if (!playerInstance) {
                 initPlayer();
@@ -378,8 +373,6 @@
         // ৩. লো-এন্ড মোবাইলের জন্য অপ্টিমাইজড ম্যানুয়াল প্রক্সি অ্যাক্টিভেশন
         function handlePlaybackError() {
             if (!playerInstance) return;
-            
-            // অটোমেটিক লুপ বন্ধ করে সরাসরি চমৎকার রিকভারি ওভারলে প্রদর্শন
             if (!hasTriedProxy) {
                 document.getElementById('proxyRescueOverlay').classList.remove('hidden');
             } else {
@@ -389,11 +382,10 @@
             }
         }
 
-        // ইউজার ক্লিক করলেই কেবল প্রক্সি লোড হবে (Time limit & CPU hang ফিক্সড)
+        // ইউজার ক্লিক করলেই কেবল প্রক্সি লোড হবে
         function retryUsingProxy() {
             document.getElementById('proxyRescueOverlay').classList.add('hidden');
             hasTriedProxy = true;
-            
             document.getElementById('playingTitle').innerText = "Loading via Proxy...";
             const proxiedUrl = `https://proxy1.server1ga808.workers.dev/?url=${encodeURIComponent(currentOriginalUrl)}`;
             loadVideoSourceDirectly(proxiedUrl);
@@ -530,47 +522,18 @@
             renderNextBatch();
         }
 
-        function generateCholeBhatureId(tvgId, name, streamUrl) {
-            const sourcePrefix = 'custom';
-            const identifier = tvgId || name;
-            const uniqueSeed = `${sourcePrefix}_${identifier}_${streamUrl}`;
-            const hashId = md5(uniqueSeed).substring(0, 10);
-            return `iptv:${sourcePrefix}:${hashId}`;
-        }
-
-        async function playStream(ch) {
-            document.getElementById('playingTitle').innerText = "Generating Stream Link...";
+        // ৪. রিয়েল-টাইম ইনস্ট্যান্ট প্লেব্যাক (১ম ক্লিকেই প্লে হবে, কোনো এপিআই গেটওয়ে ডিলি থাকবে না)
+        function playStream(ch) {
+            document.getElementById('playingTitle').innerText = ch.name;
+            document.getElementById('playingDesc').innerText = ch.group || "Live Broadcasting";
             document.getElementById('proxyIndicator').classList.add('hidden'); 
             document.getElementById('settingsMenu').classList.add('hidden'); 
             document.getElementById('proxyRescueOverlay').classList.add('hidden');
             
-            const choleBhatureId = generateCholeBhatureId(ch.tvgId, ch.name, ch.url);
-            
             currentOriginalUrl = ch.url;
             hasTriedProxy = false; 
 
-            try {
-                const response = await fetch(`${API_BASE}/stream/tv/${choleBhatureId}.json`);
-                const data = await response.json();
-                
-                if (data.streams && data.streams.length > 0) {
-                    const streamUrl = data.streams[0].url;
-                    currentOriginalUrl = streamUrl; 
-                    
-                    document.getElementById('playingTitle').innerText = ch.name;
-                    document.getElementById('playingDesc').innerText = ch.group || "Live Broadcasting";
-                    loadVideoSource(streamUrl);
-                } else {
-                    playDirectStream(ch);
-                }
-            } catch (error) {
-                console.warn("Gateway Error. Bypassing directly.");
-                playDirectStream(ch);
-            }
-        }
-
-        function playDirectStream(ch) {
-            document.getElementById('playingTitle').innerText = "Connecting Stream...";
+            // কোনো Vercel API এর জন্য অপেক্ষা না করে সরাসরি M3U সোর্স দিয়ে চোখের পলকে প্লে শুরু হবে!
             loadVideoSource(ch.url);
         }
 
