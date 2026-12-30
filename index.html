@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise OTT Streaming Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Video.js 8 CSS -->
+    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+    <style>
+        body { background-color: #03050a; color: #f3f4f6; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #070b13; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        
+        /* গ্লাস মরফিজম ও নিয়ন রেড অ্যাক্টিভ ট্যাব */
+        .glass-panel {
+            background: rgba(10, 15, 26, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .active-cat {
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+            border-color: #ef4444 !important;
+        }
+
+        /* ১৬:৯ অনুপাতের কঠোর কন্ট্রোল বক্স */
+        .responsive-video-box {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* Strict 16:9 Aspect Ratio */
+            overflow: hidden;
+            border-radius: 16px;
+            background-color: #000000;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+        .responsive-video-box .video-js-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .video-js { width: 100% !important; height: 100% !important; }
+
+        /* নেটফ্লিক্স স্টাইল কন্ট্রোল ওভারলে */
+        .netflix-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.9) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+        }
+        .responsive-video-box:hover .netflix-overlay,
+        .responsive-video-box:focus-within .netflix-overlay {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-200 h-screen flex flex-col justify-between">
+
+    <!-- হেডার (গ্লাস মরফিক এবং স্লিক) -->
+    <header class="bg-gray-950/90 backdrop-blur-md border-b border-gray-900 px-4 py-3 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse shadow-[0_0_10px_#dc2626]"></span>
+                <div>
+                    <h1 class="text-lg font-black text-white tracking-widest leading-none">STREMIO PRO OTT</h1>
+                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Premium Cloudflare Edge Stream Portal</p>
+                </div>
+            </div>
+            
+            <!-- ইনস্ট্যান্ট সার্চ বার -->
+            <div class="w-full md:w-auto">
+                <input type="text" id="searchBar" oninput="filterChannels()" placeholder="চ্যানেলের নাম লিখুন (Instant Search)..." class="bg-gray-900/90 text-white placeholder-gray-500 px-4 py-2 rounded-xl border border-gray-800 w-full md:w-80 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 text-xs transition duration-200" />
+            </div>
+        </div>
+    </header>
+
+    <!-- মেইন কন্টেন্ট এরিয়া (Symmetric Height 100% Fixed - No Abnormal Space) -->
+    <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 w-full h-[calc(100vh-80px)] overflow-hidden">
+        
+        <!-- ১. বাম পাশে: ক্যাটাগরি সাইডবার (Symmetric height with scrolling) -->
+        <div class="lg:col-span-3 bg-gray-950/40 border border-gray-900/60 p-3 rounded-2xl flex flex-col gap-1.5 h-full overflow-y-auto shadow-2xl">
+            <h3 class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-900 pb-1.5 flex items-center justify-between">
+                <span>📂 প্লেলিস্ট ক্যাটাগরি</span>
+                <span class="text-[8px] bg-red-950/80 text-red-500 px-2 py-0.5 rounded border border-red-900/30">14 GENRES</span>
+            </h3>
+            
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/in.m3u', this)" class="cat-btn active-cat w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                🇮🇳 India TV & News
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/news.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                📰 World News HD
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/sports.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                ⚽ Live Sports
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/movies.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                🎬 Movies & Cinema
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/music.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                🎵 Music 24/7
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/kids.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🐼 Kids & Animation
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/documentary.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                📚 Documentary
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/entertainment.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🎭 Entertainment
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/comedy.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                😂 Comedy & Fun
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/lifestyle.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🌿 Lifestyle
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/religious.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🕌 Religious & Devotional
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/us.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 border-t border-gray-900 pt-2">
+                🇺🇸 USA Free Streams
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/uk.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                🇬🇧 UK Freeview
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/index.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                🌎 Global Index (2,000 Limit)
+            </button>
+        </div>
+
+        <!-- ২. মাঝখানে: ভিডিও প্লেয়ার এবং প্রক্সি ব্যানার (Compact & Symmetric) -->
+        <div class="lg:col-span-6 flex flex-col gap-4 h-full">
+            <div class="bg-gray-950/40 border border-gray-900/60 p-4 rounded-2xl shadow-2xl flex-1 flex flex-col justify-between">
+                <!-- ১৬:৯ রেসপন্সিভ ভিডিও বক্স (কন্ট্রোল বার বাইরে যাবে না) -->
+                <div class="responsive-video-box">
+                    <div class="video-js-wrapper" id="playerWrapper">
+                        <video id="my-player" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto"></video>
+                    </div>
+
+                    <!-- নেটফ্লিক্স স্টাইল কন্ট্রোল ওভারলে -->
+                    <div class="netflix-overlay absolute inset-0 flex flex-col justify-between p-4 pointer-events-none">
+                        <!-- ওপরে ডানপাশে: গিয়ার বাটন -->
+                        <div class="flex justify-between items-center w-full pointer-events-auto">
+                            <span id="overlayCategory" class="text-[10px] font-bold text-red-500 uppercase tracking-widest bg-black/50 px-2.5 py-1 rounded">LIVE TV</span>
+                            <button onclick="toggleSettingsMenu()" class="p-2 bg-black/60 hover:bg-red-600 text-white rounded-full transition border border-gray-800 shadow-md text-xs font-bold flex items-center gap-1">
+                                ⚙️ <span class="text-[10px] font-bold">Settings</span>
+                            </button>
+                        </div>
+
+                        <!-- মাঝখানে: ১০ সেকেন্ড স্কিপ এবং প্লে/পজ বাটন -->
+                        <div class="flex justify-center items-center gap-8 w-full pointer-events-auto">
+                            <button onclick="skipTime(-10)" class="w-11 h-11 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg text-xs font-bold">
+                                ⏪ 10s
+                            </button>
+                            <button onclick="togglePlayPause()" class="w-13 h-13 flex items-center justify-center bg-red-600 hover:bg-red-700 hover:scale-110 text-white rounded-full transition shadow-lg text-lg">
+                                ⏯️
+                            </button>
+                            <button onclick="skipTime(10)" class="w-11 h-11 flex items-center justify-center bg-black/60 hover:bg-black/80 hover:scale-110 text-white rounded-full transition border border-gray-800 shadow-lg text-xs font-bold">
+                                10s ⏩
+                            </button>
+                        </div>
+
+                        <!-- নিচে প্রগ্রেস বারের স্পেস -->
+                        <div class="h-4"></div>
+                    </div>
+
+                    <!-- সেটিংস ড্রপডাউন মেনু -->
+                    <div id="settingsMenu" class="hidden absolute top-14 right-4 bg-black/95 backdrop-blur-md p-4 rounded-xl border border-gray-850 w-52 z-30 shadow-2xl text-xs space-y-3 pointer-events-auto">
+                        <div>
+                            <span class="block text-[9px] text-gray-500 font-bold uppercase mb-1">🎬 Video Quality</span>
+                            <select id="qualitySelect" onchange="changeQuality(this.value)" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-white focus:outline-none">
+                                <option value="auto">Auto (Default)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="block text-[9px] text-gray-500 font-bold uppercase mb-1">🔊 Audio Language</span>
+                            <select id="audioSelect" onchange="changeAudio(this.value)" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-white focus:outline-none">
+                                <option value="0">Default</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h2 id="playingTitle" class="text-sm font-bold text-white">কোনো চ্যানেল সিলেক্ট করা নেই</h2>
+                    <p id="playingDesc" class="text-[10px] text-gray-400 mt-0.5">চ্যানেল প্লে করতে ডানদিকের তালিকা থেকে যেকোনো চ্যানেল সিলেক্ট করুন।</p>
+                </div>
+                
+                <div id="proxyIndicator" class="hidden mt-3 p-2 bg-red-950/40 border border-red-900/40 rounded-lg text-[10px] text-red-400 font-mono">
+                    🚨 Connection failed. Activating Proxy...
+                </div>
+            </div>
+            
+            <div class="p-3 bg-green-950/20 border border-green-900/40 rounded-xl text-[10px] text-green-400 flex items-start gap-2 shadow-lg h-14">
+                <span>🛡️</span>
+                <div>
+                    <strong>ব্যক্তিগত প্রক্সি এবং ডাইনামিক ডিক্রিপশন সক্রিয়:</strong> আপনার নিজস্ব ক্লাউডফ্লেয়ার এজ প্রক্সি ডোমেন `proxy1.server1ga808.workers.dev` ব্যবহার করে আইপিটিভি  ব্লক বাইপাস করবে।
+                </div>
+            </div>
+        </div>
+
+        <!-- ডান পাশে: চ্যানেল তালিকা ও পেজিনেশন (Symmetric height with Category block) -->
+        <div class="lg:col-span-3 flex flex-col h-full bg-gray-950/40 border border-gray-900/60 p-3 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="flex justify-between items-center mb-2 pb-1.5 border-b border-gray-900">
+                <h3 class="text-xs font-bold text-red-500 uppercase tracking-wider">📺 চ্যানেল তালিকা</h3>
+                <span class="text-[9px] bg-red-950 text-red-400 px-2.5 py-1 rounded font-extrabold border border-red-900/30" id="channelCount">0 Loaded</span>
+            </div>
+            
+            <!-- চ্যানেল ২-কলামের স্ট্রিমিও গ্রিড স্ক্রোলার (Zero empty space) -->
+            <div id="channelList" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-1 content-start">
+                <div class="col-span-2 text-center text-gray-500 py-10 text-xs">চ্যানেল লোড হচ্ছে...</div>
+            </div>
+            
+            <button id="loadMoreBtn" onclick="loadMoreChannels()" class="mt-3 w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-red-900/20 shrink-0">
+                LOAD MORE CHANNELS (+100)
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Video.js 8 JS Library -->
+    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+    <!-- DASH DRM কোড হ্যান্ডলিং-এর জন্য Dash.js লাইব্রেরি -->
+    <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
+    <!-- Video.js EME DRM প্লাগইন -->
+    <script src="https://cdn.jsdelivr.net/npm/videojs-contrib-eme@5.0.1/dist/videojs-contrib-eme.min.js"></script>
+    <!-- MD5 জেনারেটর CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-md5/2.19.0/js/md5.min.js"></script>
+
+    <script>
+        const API_BASE = "https://chole-bhature-one.vercel.app/c/dmlhtdt2";
+        let parsedChannels = []; 
+        let filteredChannels = []; 
+        let displayedChannels = []; 
+        let itemsPerPage = 100;
+        let playerInstance = null; 
+
+        let currentOriginalUrl = "";
+        let currentProxyIndex = 0;
+        let currentDRMKey = null; 
+
+        // ১. সুরক্ষিত ডিসকভারি চ্যানেল ডিক্রিপশন চাবি ডাটাবেজ
+        const DRM_KEY_MAP = {
+            "discovery channel (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
+            "discovery channel (india) hd": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
+            "discovery kids": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
+            "discovery science (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
+            "discovery turbo (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
+            "investigation discovery (india)": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0",
+            "investigation discovery (india) hd": "5458f45efedb4d6f8aa6ac76c85b621b:dbf8a0a306a64525ba3012fd225370c0"
+        };
+        
+        // আপনার নিজস্ব ক্লাউডফ্লেয়ার প্রক্সি লিংক (Stage 1)
+        const proxyPipeline = [
+            { name: "Direct HTTPS Stream", getUrl: (url) => url },
+            { name: "My Personal Worker Proxy (Stage 1)", getUrl: (url) => `https://proxy1.server1ga808.workers.dev/?url=${encodeURIComponent(url)}` },
+            { name: "High-Speed CORSProxy (Stage 2)", getUrl: (url) => `https://corsproxy.io/?url=${encodeURIComponent(url)}` }
+        ];
+
+        // ২. প্লেয়ার স্টার্টিং
+        function initPlayer() {
+            playerInstance = videojs('my-player', {
+                fluid: false, 
+                autoplay: true,
+                controls: true,
+                playbackRates: [1],
+                html5: {
+                    vhs: {
+                        overrideNative: true,
+                        fastQualityChange: true,
+                        customBackBufferLength: 60
+                    }
+                }
+            });
+
+            playerInstance.eme(); 
+            playerInstance.on('error', handlePlaybackError);
+            playerInstance.on('loadedmetadata', updateMultiAudioAndQualityTracks);
+        }
+
+        // ৩. আল্ট্রা-ফাস্ট জিরো হ্যাং সোর্স লোডার (০.১ সেকেন্ডে সোর্স রিলোড)
+        function loadVideoSourceDirectly(url) {
+            if (!playerInstance) {
+                initPlayer();
+            }
+
+            let type = "application/x-mpegURL"; 
+            const lowerUrl = url.toLowerCase();
+            if (lowerUrl.includes('.mpd') || lowerUrl.includes('manifest.mpd')) {
+                type = "application/dash+xml";
+            } else if (lowerUrl.includes('.mp4')) {
+                type = "video/mp4";
+            }
+
+            let keySystems = {};
+            if (currentDRMKey && type === "application/dash+xml") {
+                // Widevine License Proxying
+                if (currentDRMKey.startsWith('http://') || currentDRMKey.startsWith('https://')) {
+                    const proxiedLicenseUrl = `https://proxy1.server1ga808.workers.dev/?url=${encodeURIComponent(currentDRMKey)}`;
+                    keySystems['com.widevine.alpha'] = {
+                        url: proxiedLicenseUrl
+                    };
+                } 
+                // ClearKey Hex String
+                else {
+                    const parts = currentDRMKey.split(':');
+                    if (parts.length === 2) {
+                        const keyIdB64 = hexToBase64Url(parts[0].trim());
+                        const keyValueB64 = hexToBase64Url(parts[1].trim());
+
+                        keySystems['org.w3.clearkey'] = {
+                            clearkeys: {}
+                        };
+                        keySystems['org.w3.clearkey'].clearkeys[keyIdB64] = keyValueB64;
+                    }
+                }
+            }
+
+            // বাফার ফ্ল্যাশ করে রিলোড করা (Hanging bug completely fixed)
+            playerInstance.pause();
+            playerInstance.src({
+                src: url,
+                type: type,
+                keySystems: keySystems
+            });
+            playerInstance.load(); 
+            playerInstance.play().catch(e => console.log("Playback start error:", e));
+        }
+
+        function hexToBase64Url(hexString) {
+            const bytes = new Uint8Array(hexString.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            const base64 = btoa(binary);
+            return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function toggleSettingsMenu() {
+            const menu = document.getElementById('settingsMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function skipTime(seconds) {
+            if (playerInstance) {
+                const currentTime = playerInstance.currentTime();
+                const duration = playerInstance.duration();
+                let newTime = currentTime + seconds;
+                if (newTime < 0) newTime = 0;
+                if (duration && newTime > duration) newTime = duration;
+                playerInstance.currentTime(newTime);
+            }
+        }
+
+        function togglePlayPause() {
+            if (playerInstance) {
+                if (playerInstance.paused()) {
+                    playerInstance.play();
+                } else {
+                    playerInstance.pause();
+                }
+            }
+        }
+
+        function updateMultiAudioAndQualityTracks() {
+            if (!playerInstance) return;
+
+            const audioSelect = document.getElementById('audioSelect');
+            audioSelect.innerHTML = "";
+            const audioTracks = playerInstance.audioTracks();
+            
+            if (audioTracks.length > 0) {
+                for (let i = 0; i < audioTracks.length; i++) {
+                    const track = audioTracks[i];
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.text = track.label || track.language || `Track ${i + 1}`;
+                    if (track.enabled) option.selected = true;
+                    audioSelect.appendChild(option);
+                }
+            } else {
+                audioSelect.innerHTML = `<option value="0">Default</option>`;
+            }
+
+            const qualitySelect = document.getElementById('qualitySelect');
+            qualitySelect.innerHTML = `<option value="auto">Auto (Default)</option>`;
+            
+            try {
+                const representations = playerInstance.tech().vhs.representations();
+                if (representations && representations.length > 0) {
+                    representations.forEach((rep, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.text = rep.height ? `${rep.height}p` : `Stream ${index + 1}`;
+                        qualitySelect.appendChild(option);
+                    });
+                }
+            } catch(e) { console.log("Direct Stream."); }
+        }
+
+        function changeQuality(index) {
+            try {
+                const representations = playerInstance.tech().vhs.representations();
+                if (index === "auto") {
+                    representations.forEach(rep => rep.enabled(true));
+                } else {
+                    representations.forEach((rep, idx) => {
+                        rep.enabled(idx === parseInt(index));
+                    });
+                }
+            } catch (e) { console.log(e); }
+        }
+
+        function changeAudio(index) {
+            const audioTracks = playerInstance.audioTracks();
+            if (audioTracks && audioTracks.length > 0) {
+                for (let i = 0; i < audioTracks.length; i++) {
+                    audioTracks[i].enabled = (i === parseInt(index));
+                }
+            }
+        }
+
+        function handlePlaybackError() {
+            if (!playerInstance) return;
+            const error = playerInstance.error();
+            console.warn(`Playback failed at Stage Index ${currentProxyIndex}`);
+
+            const indicator = document.getElementById('proxyIndicator');
+
+            if (currentProxyIndex < proxyPipeline.length - 1) {
+                currentProxyIndex++;
+                const nextProxy = proxyPipeline[currentProxyIndex];
+                
+                indicator.classList.remove('hidden');
+                indicator.innerHTML = `🚨 Connection failed. Retrying with ${nextProxy.name}...`;
+                document.getElementById('playingTitle').innerText = `${nextProxy.name} সক্রিয় হচ্ছে...`;
+
+                setTimeout(() => {
+                    const proxiedUrl = nextProxy.getUrl(currentOriginalUrl);
+                    playerInstance.src({ src: proxiedUrl, type: "application/x-mpegURL" });
+                    playerInstance.load();
+                    playerInstance.play().catch(e => console.log(e));
+                }, 500);
+            } else {
+                indicator.classList.add('hidden');
+                document.getElementById('playingTitle').innerText = "চ্যানেলটি সাময়িকভাবে অফলাইন!";
+                document.getElementById('playingDesc').innerText = "চ্যানেলটি বর্তমানে বন্ধ আছে অথবা এর লাইসেন্স চাবিটি পরিবর্তন হয়েছে।";
+            }
+        }
+
+        async function loadM3UPlaylist(m3uUrl, btnElement) {
+            const listDiv = document.getElementById('channelList');
+            const loadBtn = document.getElementById('loadMoreBtn');
+            
+            listDiv.innerHTML = `
+                <div class="col-span-2 flex flex-col items-center justify-center py-20 gap-3">
+                    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-red-600"></div>
+                    <span class="text-xs text-gray-500">প্লেলিস্ট ডাউনলোড হচ্ছে...</span>
+                </div>`;
+            loadBtn.classList.add('hidden');
+
+            if (btnElement) {
+                document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active-cat'));
+                btnElement.classList.add('active-cat');
+                document.getElementById('overlayCategory').innerText = btnElement.innerText.trim();
+            }
+
+            try {
+                const response = await fetch(m3uUrl);
+                const text = await response.text();
+                
+                parsedChannels = parseM3U(text);
+                filteredChannels = parsedChannels;
+                displayedChannels = [];
+                
+                document.getElementById('searchBar').value = ""; 
+                renderNextBatch();
+            } catch (error) {
+                console.error("M3U Load Error:", error);
+                listDiv.innerHTML = `<div class="col-span-2 text-red-500 text-center py-10 text-xs">প্লেলিস্ট লোড ব্যর্থ! পৃষ্ঠা রিফ্রেশ করুন।</div>`;
+            }
+        }
+
+        // ১১,০০০ চ্যানেলের ক্র্যাশ রোধ করতে ২,০০০ চ্যানেল লিমিটসহ M3U পার্সার (Ultra-Fast & Stable)
+        function parseM3U(text) {
+            const lines = text.split('\n');
+            const channels = [];
+            let currentChannel = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (line.startsWith('#EXTINF:')) {
+                    currentChannel = {};
+                    const logoMatch = line.match(/tvg-logo="([^"]+)"/);
+                    if (logoMatch) currentChannel.logo = logoMatch[1];
+                    
+                    const idMatch = line.match(/tvg-id="([^"]+)"/);
+                    if (idMatch) currentChannel.tvgId = idMatch[1];
+
+                    const groupMatch = line.match(/group-title="([^"]+)"/);
+                    if (groupMatch) currentChannel.group = groupMatch[1];
+
+                    const commaIndex = line.lastIndexOf(',');
+                    if (commaIndex !== -1) {
+                        currentChannel.name = line.substring(commaIndex + 1).trim();
+                    } else {
+                        currentChannel.name = "Unknown Channel";
+                    }
+                } 
+                else if (line && !line.startsWith('#') && currentChannel) {
+                    currentChannel.url = line;
+                    channels.push(currentChannel);
+                    currentChannel = null;
+
+                    // ২,০০০ চ্যানেল লিমিট (Memory Optimization)
+                    if (channels.length >= 2000) {
+                        console.log("2000 Max channels parsed. Memory safeguard active.");
+                        break;
+                    }
+                }
+            }
+            return channels;
+        }
+
+        // ২-কলামের স্ট্রিমিও গ্রিড মেকার (Zero spacing bug fixed)
+        function renderNextBatch() {
+            const listDiv = document.getElementById('channelList');
+            const loadBtn = document.getElementById('loadMoreBtn');
+            
+            if (displayedChannels.length === 0) {
+                listDiv.innerHTML = "";
+            }
+
+            const start = displayedChannels.length;
+            const end = Math.min(start + itemsPerPage, filteredChannels.length);
+            const batch = filteredChannels.slice(start, end);
+
+            batch.forEach(ch => {
+                displayedChannels.push(ch);
+
+                const item = document.createElement('div');
+                item.className = "flex flex-col items-center justify-center bg-gray-950/60 p-3 rounded-2xl cursor-pointer hover:bg-gray-800 transition border border-gray-900 hover:border-red-600 hover:shadow-[0_0_15px_rgba(220,38,38,0.25)] text-center group gap-2 h-28 overflow-hidden shadow-inner";
+                item.onclick = () => playStream(ch);
+
+                const img = document.createElement('img');
+                img.src = ch.logo || "https://chole-bhature-one.vercel.app/icon-512.png";
+                img.className = "w-11 h-11 object-contain rounded-lg bg-black/50 p-1 border border-gray-800 group-hover:border-red-600 transition duration-200";
+                img.onerror = () => { img.src = "https://chole-bhature-one.vercel.app/icon-512.png"; };
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = "text-[10px] font-bold text-gray-300 group-hover:text-white truncate w-full px-1 leading-normal";
+                nameDiv.innerText = ch.name;
+
+                item.appendChild(img);
+                item.appendChild(nameDiv);
+                listDiv.appendChild(item);
+            });
+
+            document.getElementById('channelCount').innerText = `${displayedChannels.length} / ${filteredChannels.length}`;
+
+            if (displayedChannels.length < filteredChannels.length) {
+                loadBtn.classList.remove('hidden');
+            } else {
+                loadBtn.classList.add('hidden');
+            }
+        }
+
+        function loadMoreChannels() {
+            renderNextBatch();
+        }
+
+        // ক্লায়েন্ট-সাইড সেফ সার্চ ফিল্টার (Search system improved)
+        function filterChannels() {
+            const query = document.getElementById('searchBar').value.toLowerCase().trim();
+            if (query === "") {
+                filteredChannels = parsedChannels;
+            } else {
+                filteredChannels = parsedChannels.filter(ch => ch.name && ch.name.toLowerCase().includes(query));
+            }
+            displayedChannels = [];
+            document.getElementById('channelList').innerHTML = "";
+            renderNextBatch();
+        }
+
+        function generateCholeBhatureId(tvgId, name, streamUrl) {
+            const sourcePrefix = 'custom';
+            const identifier = tvgId || name;
+            const uniqueSeed = `${sourcePrefix}_${identifier}_${streamUrl}`;
+            const hashId = md5(uniqueSeed).substring(0, 10);
+            return `iptv:${sourcePrefix}:${hashId}`;
+        }
+
+        async function playStream(ch) {
+            document.getElementById('playingTitle').innerText = "স্ট্রিম লিংক তৈরি করা হচ্ছে...";
+            document.getElementById('proxyIndicator').classList.add('hidden'); 
+            document.getElementById('settingsMenu').classList.add('hidden'); 
+            
+            const choleBhatureId = generateCholeBhatureId(ch.tvgId, ch.name, ch.url);
+            
+            currentOriginalUrl = ch.url;
+            currentProxyIndex = 0; 
+
+            // ডাইনামিক লাইসেন্স কী (DRM Key) ইনজেকশন
+            const lowerName = ch.name.toLowerCase().trim();
+            currentDRMKey = ch.licenseKey || DRM_KEY_MAP[lowerName] || null;
+
+            try {
+                const response = await fetch(`${API_BASE}/stream/tv/${choleBhatureId}.json`);
+                const data = await response.json();
+                
+                if (data.streams && data.streams.length > 0) {
+                    const streamUrl = data.streams[0].url;
+                    currentOriginalUrl = streamUrl; 
+                    
+                    document.getElementById('playingTitle').innerText = ch.name;
+                    document.getElementById('playingDesc').innerText = ch.group || "লাইভ ব্রডকাস্টিং";
+                    loadVideoSource(streamUrl);
+                } else {
+                    playDirectStream(ch);
+                }
+            } catch (error) {
+                console.warn("Chole Bhature Gateway Error. Bypassing directly.");
+                playDirectStream(ch);
+            }
+        }
+
+        function playDirectStream(ch) {
+            document.getElementById('playingTitle').innerText = "ডিরেক্ট প্লে করা হচ্ছে...";
+            loadVideoSource(ch.url);
+        }
+
+        function loadVideoSource(url) {
+            if (url.startsWith('http://') && window.location.protocol === 'https:') {
+                console.log("HTTP to HTTPS conversion applied pre-emptively.");
+                currentProxyIndex = 1; 
+                url = proxyPipeline[1].getUrl(url);
+            }
+
+            loadVideoSourceDirectly(url);
+        }
+
+        window.onload = () => {
+            initPlayer();
+            // প্রথমবার পেজ লোড হলেই স্বয়ংক্রিয়ভাবে 'India TV & News' ক্যাটাগরি লোড হবে
+            loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/in.m3u', null);
+        };
+    </script>
+</body>
+</html>
