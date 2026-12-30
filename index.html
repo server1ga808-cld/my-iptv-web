@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise OTT Streaming Portal</title>
+    <title>Stremio Premium OTT Hub</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Video.js 8 CSS -->
     <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
     <style>
         body { background-color: #03050a; color: #f3f4f6; overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #070b13; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
         
@@ -83,8 +83,8 @@
             <div class="flex items-center gap-3">
                 <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse shadow-[0_0_10px_#dc2626]"></span>
                 <div>
-                    <h1 class="text-lg font-black text-white tracking-widest leading-none">STREMIO PRO</h1>
-                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Premium Live Stream Terminal</p>
+                    <h1 class="text-xl font-black text-white tracking-widest leading-none">STREMIO PRO</h1>
+                    <p class="text-[9px] text-gray-500 uppercase tracking-widest mt-1">Premium OTT Web Interface</p>
                 </div>
             </div>
             
@@ -96,48 +96,70 @@
     </header>
 
     <!-- Main Content Grid (Symmetric Height 100% Fixed - No Abnormal Space) -->
-    <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 w-full lg:h-[calc(100vh-100px)] lg:overflow-hidden">
+    <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 w-full lg:h-[calc(100vh-100px)] lg:overflow-hidden">
         
-        <!-- 1. Category Sidebar -->
-        <div class="lg:col-span-3 bg-gray-950/40 border border-gray-900/60 p-3 rounded-2xl flex flex-row lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto lg:h-full shadow-2xl shrink-0 whitespace-nowrap lg:whitespace-normal">
-            <h3 class="hidden lg:flex text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-900 pb-1.5 items-center justify-between w-full">
+        <!-- 1. Category Sidebar (১৪টি সম্পূর্ণ ক্যাটাগরি) -->
+        <div class="lg:col-span-3 glass-panel p-4 rounded-2xl flex flex-col gap-1.5 h-[50vh] lg:h-full overflow-y-auto shadow-2xl shrink-0">
+            <h3 class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 border-b border-gray-900 pb-2 flex items-center justify-between w-full">
                 <span>📂 GENRES</span>
-                <span class="text-[8px] bg-red-950/80 text-red-500 px-2 py-0.5 rounded border border-red-900/30">7 CATEGORIES</span>
+                <span class="text-[8px] bg-red-950/80 text-red-500 px-2 py-0.5 rounded border border-red-900/30">14 CATEGORIES</span>
             </h3>
             
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/in.m3u', this)" class="cat-btn active-cat px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/in.m3u', this)" class="cat-btn active-cat w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
                 🇮🇳 India TV & News
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/news.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/news.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
                 📰 World News HD
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/sports.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/sports.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
                 ⚽ Live Sports
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/movies.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/movies.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
                 🎬 Movies & Cinema
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/music.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/music.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
                 🎵 Music 24/7
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/us.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block border-t border-gray-900 pt-2">
+            <!-- নতুন ওটিটি ক্যাটাগরি সমূহ -->
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/kids.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🐼 Kids & Animation
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/documentary.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                📚 Documentary
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/entertainment.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🎭 Entertainment
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/comedy.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                😂 Comedy & Fun
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/lifestyle.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🌿 Lifestyle
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/categories/religious.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-850 rounded-lg text-xs font-bold text-green-400 transition border border-gray-900">
+                🕌 Religious & Devotional
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/us.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 border-t border-gray-900 pt-2">
                 🇺🇸 USA Free Streams
             </button>
-            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/uk.m3u', this)" class="cat-btn px-4 py-2.5 lg:w-full lg:text-left bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900 inline-block lg:block">
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/countries/uk.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
                 🇬🇧 UK Freeview
+            </button>
+            <button onclick="loadM3UPlaylist('https://iptv-org.github.io/iptv/index.m3u', this)" class="cat-btn w-full text-left px-3.5 py-2.5 bg-gray-900/60 hover:bg-gray-800 rounded-xl text-xs font-bold transition border border-gray-900">
+                🌎 Global Index (2,000 Limit)
             </button>
         </div>
 
-        <!-- 2. Player Section (Perfect Symmetric Alignment - No Abnormal Space) -->
+        <!-- 2. Video Player Section -->
         <div class="lg:col-span-6 flex flex-col gap-4 h-auto lg:h-full justify-between">
-            <div class="bg-gray-950/40 border border-gray-900/60 p-4 rounded-2xl shadow-2xl flex-1 flex flex-col justify-between relative overflow-hidden">
+            <div class="glass-panel p-4 rounded-2xl border border-gray-900 shadow-2xl flex-1 flex flex-col justify-between relative overflow-hidden">
                 <!-- 16:9 Video Box -->
                 <div class="responsive-video-box">
                     <div class="video-js-wrapper" id="playerWrapper">
                         <video id="my-player" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto"></video>
                     </div>
 
-                    <!-- Netflix-style Controls Overlay (Premium SVG Icons & Touch responsive) -->
+                    <!-- Netflix-style Controls Overlay (SVG based, Touch target optimized) -->
                     <div class="netflix-overlay absolute inset-0 flex flex-col justify-between p-4 pointer-events-none">
                         <!-- Top Settings -->
                         <div class="flex justify-between items-center w-full pointer-events-auto">
@@ -179,15 +201,20 @@
                             </select>
                         </div>
                     </div>
+                    
+                    <!-- Manual Proxy Activator (Lag/Hang Prevention) -->
+                    <div id="proxyRescueOverlay" class="hidden absolute inset-0 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20 gap-3">
+                        <span class="text-sm text-yellow-500 font-bold">⚠️ Connection Issue Detected</span>
+                        <p class="text-[10px] text-gray-400 max-w-xs">This channel might be geo-restricted or blocked by your ISP.</p>
+                        <button onclick="retryUsingProxy()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-black transition shadow-lg">
+                            🚀 Load via Worker Proxy
+                        </button>
+                    </div>
                 </div>
 
                 <div class="mt-4">
                     <h2 id="playingTitle" class="text-sm font-bold text-white">No Channel Selected</h2>
                     <p id="playingDesc" class="text-[10px] text-gray-400 mt-0.5">Please select a channel from the list to start streaming.</p>
-                </div>
-                
-                <div id="proxyIndicator" class="hidden mt-3 p-2 bg-red-950/40 border border-red-900/40 rounded-lg text-[10px] text-red-400 font-mono">
-                    🚨 Connection failed. Activating Proxy...
                 </div>
             </div>
             
@@ -343,6 +370,7 @@
             menu.classList.toggle('hidden');
         }
 
+        // ১০ সেকেন্ড ফরোয়ার্ড/ব্যাকওয়ার্ড লজিক
         function skipTime(seconds) {
             if (playerInstance) {
                 const currentTime = playerInstance.currentTime();
@@ -354,6 +382,7 @@
             }
         }
 
+        // প্লে/পজ বাটন লজিক
         function togglePlayPause() {
             if (playerInstance) {
                 if (playerInstance.paused()) {
